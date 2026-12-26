@@ -1,0 +1,27 @@
+MocktailKit — file manifest
+Live app: https://abhiramunni.github.io/mocktailkit/
+
+index.html               The whole app: one self-contained HTML file
+README.md                Features, formula table, hand-checked default, privacy
+mocktailkit-hero.webp    Hero photograph (ruby and amber drinks, bar counter)
+mocktailkit-flatlay.webp Flat-lay photograph (citrus, herbs, syrup bottles)
+qa-test.js               jsdom QA suite, 96 assertions
+favicon.svg              Glass-mark favicon in ruby and amber
+.nojekyll                Serve files as-is on GitHub Pages
+LICENSE                  MIT licence
+MANIFEST.txt             This file
+404.html                 Friendly not-found page in the same palette
+robots.txt               Crawler guidance
+sitemap.xml              Sitemap with the single app URL
+CHANGELOG.md             Release history
+RECIPES.md               All eight recipes, per-glass amounts and method
+BALANCE.md               Sweet-tart ratio guide with worked examples
+BATCHING.md              Scaling, bottles, lemons, ice and fizz timing
+SYRUPS.md                Classic and rich syrup, yields, flavour steeping
+GARNISH.md               Garnish per recipe and ground rules
+FAQ.md                   Common questions
+PRIVACY.md               No backend, localStorage only
+ACCESSIBILITY.md         Keyboard, labels, reduced motion, contrast
+CONTRIBUTING.md          Ground rules and QA expectations
+ROADMAP.md               Ideas under consideration
+TROUBLESHOOTING.md       Intro, storage, clipboard and meter quirks
