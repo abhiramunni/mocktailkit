@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MocktailKit — Zero-proof, full celebration</title>
+<meta name="description" content="Plan zero-proof party drinks: pick a recipe, set servings and sweetness, and get exact batch amounts, bottles, lemons, ice and cost. No signup, works offline in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--paper:#faf3e7; --paper2:#f3e7d3; --card:#fffaf0; --ink:#2b1a12; --ink2:#5c4232;
+--bronze:#a06a2c; --amber:#d9930d; --gold:#c9a227; --terra:#c0532f; --ruby:#9e1b32;
+--line:#e3d2b8; --dark:#241209; --dark2:#3a1e0e; --cream:#fdf6e9;
+--shadow:0 18px 40px rgba(59,32,10,.16); --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.helper{font-size:.86rem;color:var(--ink2);margin-top:4px}
+.helper b{color:var(--bronze)}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--terra)}
+section{padding:56px 0 8px}
+.sec-head{max-width:760px;margin-bottom:24px}
+.sec-head h2{font-size:clamp(1.9rem,4vw,2.7rem);font-weight:900;margin:6px 0 8px}
+.sec-head p{color:var(--ink2)}
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(1100px 700px at 50% 18%,#5a2c10 0%,var(--dark2) 45%,var(--dark) 100%);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;transition:opacity .6s ease,visibility .6s}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.intro-logo{animation:logoIn 1s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes logoIn{from{transform:translateY(26px) scale(.82);opacity:0}to{transform:none;opacity:1}}
+.intro-logo .bubble-c{animation:rise 2.2s ease-in infinite}
+.intro-title{font-size:clamp(2.6rem,9vw,5.2rem);font-weight:900;letter-spacing:.01em}
+.intro-title span{display:inline-block;opacity:0;transform:translateY(34px) rotate(3deg);animation:letterIn .7s cubic-bezier(.2,1.3,.3,1) forwards}
+@keyframes letterIn{to{opacity:1;transform:none}}
+.intro-sub{opacity:0;animation:fadeUp .8s .9s ease forwards;color:#f0d9ae;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.82rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.intro-bar{width:min(320px,70vw);height:5px;border-radius:99px;background:rgba(253,246,233,.18);overflow:hidden}
+.intro-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--terra),var(--ruby));animation:fill 2.3s ease forwards}
+#intro.quick .intro-bar i{animation-duration:.8s}
+@keyframes fill{to{width:100%}}
+.intro-skip{opacity:0;animation:fadeUp .8s 1.2s ease forwards;font-size:.85rem;color:#e8cfa0}
+header{background:var(--dark);color:var(--cream);position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:54px 0 60px;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:.8rem;color:#f0d9ae}
+.hero-grid h1{font-size:clamp(2.7rem,6.4vw,4.6rem);font-weight:900;margin:16px 0 14px}
+.hero-grid h1 em{font-style:italic;color:var(--amber)}
+.hero-lede{font-size:1.12rem;color:#f3e3c6;max-width:34rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{border:none;border-radius:99px;padding:13px 24px;font-weight:700;font-size:.98rem;transition:transform .18s,box-shadow .18s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px)}
+.btn-amber{background:linear-gradient(135deg,var(--amber),var(--terra));color:#fff8ec;box-shadow:0 12px 26px rgba(217,147,13,.35)}
+.btn-ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(253,246,233,.45)}
+.btn-dark{background:var(--ink);color:var(--cream)}
+.btn-soft{background:var(--paper2);color:var(--ink);border:1.5px solid var(--line)}
+.hero-photo{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45);aspect-ratio:4/3.4;background:linear-gradient(150deg,#6b3410,#3a1e0e)}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 18s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-1.6%,2%)}}
+.hero-photo figcaption{position:absolute;left:14px;bottom:14px;background:rgba(36,18,9,.78);color:#fbeed3;padding:8px 14px;border-radius:99px;font-size:.82rem;font-weight:600;backdrop-filter:blur(4px)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+.hstat{background:rgba(253,246,233,.07);border:1px solid rgba(253,246,233,.16);border-radius:16px;padding:14px 16px}
+.hstat b{font-family:Fraunces,serif;font-size:1.45rem;display:block;color:#ffd98a}
+.hstat span{font-size:.8rem;color:#ecd9b4}
+.rail{display:flex;gap:16px;overflow-x:auto;padding:6px 4px 20px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.recipe-card{flex:0 0 238px;scroll-snap-align:start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;transition:transform .2s,border-color .2s,box-shadow .2s;color:var(--ink)}
+.recipe-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.recipe-card.sel{border-color:var(--terra);box-shadow:0 16px 34px rgba(192,83,47,.25)}
+.swirl{height:74px;border-radius:14px;position:relative;overflow:hidden;margin-bottom:14px}
+.swirl::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,250,240,.5) 48%,transparent 62%);transform:translateX(-120%);transition:transform .7s}
+.recipe-card:hover .swirl::after{transform:translateX(120%)}
+.recipe-card h3{font-size:1.22rem;font-weight:700}
+.recipe-card .note{font-size:.88rem;color:var(--ink2);margin:5px 0 10px;min-height:2.6em}
+.recipe-card .meta{display:flex;justify-content:space-between;font-size:.83rem;font-weight:700;color:var(--bronze)}
+.recipe-card .garnish{font-size:.8rem;color:var(--ink2);margin-top:6px}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.chip{border:1.5px solid var(--bronze);background:transparent;color:var(--ink);border-radius:99px;padding:10px 18px;font-weight:700;transition:all .18s}
+.chip:hover{background:var(--bronze);color:#fff8ec;transform:translateY(-2px)}
+.chip small{display:block;font-weight:500;font-size:.74rem;opacity:.85}
+.counter{display:grid;grid-template-columns:330px 1fr 350px;gap:22px;align-items:start;margin-top:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 10px 28px rgba(59,32,10,.08)}
+.panel h3{font-size:1.35rem;font-weight:900;margin-bottom:4px}
+.ctrl{margin:20px 0}
+.ctrl label{font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctrl label output{font-family:Fraunces,serif;font-size:1.3rem;color:var(--terra)}
+input[type=range]{width:100%;accent-color:var(--terra);height:32px}
+.num-row{display:flex;gap:10px;align-items:center;margin-top:6px}
+input[type=number],select{font-family:inherit;font-size:1rem;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf7;color:var(--ink);width:100%}
+input[type=number]{width:104px}
+select{margin-top:8px}
+.glass-zone{position:sticky;top:18px;text-align:center;background:linear-gradient(170deg,#fff8ea,var(--paper2));border:1px solid var(--line);border-radius:var(--radius);padding:24px 18px;box-shadow:var(--shadow)}
+.glass-zone h3{font-size:1.5rem;font-weight:900}
+#capGlass{color:var(--ink2);font-size:.92rem;margin-top:6px}
+.bubble-c{fill:rgba(255,252,244,.85)}
+@keyframes rise{0%{transform:translateY(0);opacity:0}18%{opacity:.95}100%{transform:translateY(-150px);opacity:0}}
+.glass-bubble{animation:rise 3.4s ease-in infinite}
+.meter{height:12px;border-radius:99px;background:linear-gradient(90deg,#e8b64c,#c98a2d 38%,#9e1b32);position:relative;margin:12px 0 6px;overflow:visible}
+.meter i{position:absolute;top:-4px;width:20px;height:20px;border-radius:50%;background:#fffaf0;border:3px solid var(--ink);transform:translateX(-50%);transition:left .45s cubic-bezier(.3,1.3,.4,1)}
+.meter-labels{display:flex;justify-content:space-between;font-size:.74rem;font-weight:700;color:var(--ink2)}
+.verdict{font-family:Fraunces,serif;font-size:1.5rem;font-weight:900;color:var(--ruby)}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px 15px;transition:transform .18s}
+.lcard:hover{transform:translateY(-2px)}
+.lcard span{font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--bronze);display:block}
+.lcard b{font-family:Fraunces,serif;font-size:1.42rem;font-weight:900}
+.lcard small{display:block;color:var(--ink2);font-size:.8rem}
+.lcard.wide{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#copyMsg{font-weight:700;color:var(--terra);min-height:1.4em;margin-top:8px;font-size:.92rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:stretch}
+.split-photo{border-radius:var(--radius);overflow:hidden;position:relative;min-height:320px;background:linear-gradient(150deg,#7a3c12,#3a1e0e);box-shadow:var(--shadow)}
+.split-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 20s ease-in-out infinite alternate}
+.split-photo figcaption{position:absolute;left:14px;bottom:14px;background:rgba(36,18,9,.78);color:#fbeed3;padding:8px 14px;border-radius:99px;font-size:.82rem;font-weight:600}
+.flavours{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.flavours li{list-style:none;background:var(--paper2);border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:.85rem;font-weight:600}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fffdf7;cursor:pointer;transition:background .18s}
+.check:hover{background:var(--paper)}
+.check input{width:21px;height:21px;accent-color:var(--terra);margin-top:2px;flex:none}
+.check b{display:block}
+.check small{color:var(--ink2)}
+.check.done b{text-decoration:line-through;color:var(--ink2)}
+.progress-track{height:12px;border-radius:99px;background:var(--paper2);overflow:hidden;margin:14px 0 6px}
+.progress-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));border-radius:99px;transition:width .5s cubic-bezier(.3,1.2,.4,1)}
+.ring-row{display:flex;align-items:center;gap:16px}
+#checkRing{transition:stroke-dashoffset .5s ease}
+.quiz-opts{display:grid;gap:10px;margin-top:14px}
+.quiz-opt{text-align:left;border:1.5px solid var(--line);background:#fffdf7;border-radius:14px;padding:13px 16px;font-size:.98rem;font-weight:600;color:var(--ink);transition:all .16s}
+.quiz-opt:hover{border-color:var(--bronze);transform:translateX(3px)}
+.quiz-opt.right{background:#f6e3c2;border-color:var(--amber)}
+.quiz-opt.wrong{background:#f6d9d2;border-color:var(--terra)}
+#quizWhy{margin-top:14px;background:var(--paper);border-left:4px solid var(--amber);border-radius:0 12px 12px 0;padding:12px 15px;display:none}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 8px 22px rgba(59,32,10,.07)}
+.proj h4{font-family:Fraunces,serif;font-size:1.18rem}
+.proj p{color:var(--ink2);font-size:.9rem;margin:5px 0 12px}
+.proj .row{display:flex;gap:8px}
+.mini{border:1.5px solid var(--bronze);background:transparent;border-radius:99px;padding:7px 15px;font-weight:700;color:var(--ink)}
+.mini:hover{background:var(--bronze);color:#fff8ec}
+.mini.danger{border-color:var(--ruby);color:var(--ruby)}
+.mini.danger:hover{background:var(--ruby);color:#fff}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .2s,box-shadow .2s}
+.guide:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.guide .icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--amber),var(--terra));display:grid;place-items:center;margin-bottom:13px}
+.guide h3{font-size:1.22rem;margin-bottom:6px}
+.guide p{color:var(--ink2);font-size:.94rem}
+#coach{position:fixed;left:18px;bottom:18px;z-index:60;max-width:360px;background:var(--dark);color:var(--cream);border-radius:18px;padding:20px;box-shadow:0 24px 50px rgba(0,0,0,.4);animation:fadeUp .5s ease both}
+#coach h3{font-size:1.2rem;margin-bottom:5px}
+#coach p{color:#f0ddba;font-size:.93rem}
+#coach .row{display:flex;gap:9px;margin-top:14px;align-items:center}
+#coachStep{font-size:.8rem;color:#e8cfa0;font-weight:700;margin-right:auto}
+footer{margin-top:70px;background:var(--dark);color:#ecd9b4;padding:44px 0 54px}
+footer .wrap{display:grid;gap:14px}
+footer h2{color:var(--cream);font-size:1.6rem}
+.danger-zone{border:1px dashed rgba(253,246,233,.35);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#eraseBtn{border:1.5px solid #e08a7a;background:transparent;color:#ffb9a6;border-radius:99px;padding:10px 20px;font-weight:700}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:1020px){
+.counter{grid-template-columns:1fr 1fr}
+.glass-zone{position:static;order:-1;grid-column:1/-1}
+.guides{grid-template-columns:1fr 1fr}
+.hero-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+.counter,.two-col,.split,.guides{grid-template-columns:1fr}
+.hero-stats{grid-template-columns:1fr 1fr}
+.ledger{grid-template-columns:1fr 1fr}
+section{padding-top:42px}
+#coach{left:12px;right:12px;bottom:12px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html{scroll-behavior:auto}
+.reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="intro" role="button" tabindex="0" aria-label="Skip intro animation">
+  <div class="intro-logo" aria-hidden="true">
+    <svg width="92" height="110" viewBox="0 0 92 110"><path d="M14 12h64l-7 84a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="none" stroke="#f0d9ae" stroke-width="3.5"/><path d="M18 38h56l-2.4 28H20.4z" fill="#9e1b32"/><path d="M20.4 66h51.2l-1.6 19H22z" fill="#d9930d"/><circle class="bubble-c" cx="36" cy="58" r="3.4"/><circle class="bubble-c" cx="52" cy="62" r="2.6" style="animation-delay:.6s"/><circle class="bubble-c" cx="45" cy="50" r="2" style="animation-delay:1.1s"/><path d="M58 4l-9 30" stroke="#c0532f" stroke-width="4" stroke-linecap="round"/></svg>
+  </div>
+  <div class="intro-title serif" aria-label="MocktailKit"><span style="animation-delay:.05s">M</span><span style="animation-delay:.12s">o</span><span style="animation-delay:.19s">c</span><span style="animation-delay:.26s">k</span><span style="animation-delay:.33s">t</span><span style="animation-delay:.40s">a</span><span style="animation-delay:.47s">i</span><span style="animation-delay:.54s">l</span><span style="animation-delay:.61s;color:var(--amber)">K</span><span style="animation-delay:.68s;color:var(--amber)">i</span><span style="animation-delay:.75s;color:var(--amber)">t</span></div>
+  <p class="intro-sub">Zero-proof, full celebration</p>
+  <div class="intro-bar" aria-hidden="true"><i></i></div>
+  <p class="intro-skip">Tap anywhere to skip</p>
+</div>
+
+<header>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="brand">
+        <svg width="26" height="32" viewBox="0 0 92 110" aria-hidden="true"><path d="M14 12h64l-7 84a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="none" stroke="#f0d9ae" stroke-width="5"/><path d="M18 38h56l-2.4 28H20.4z" fill="#9e1b32"/><path d="M20.4 66h51.2l-1.6 19H22z" fill="#d9930d"/></svg>
+        MocktailKit · The party counter
+      </div>
+      <h1>Zero-proof,<br><em>full celebration.</em></h1>
+      <p class="hero-lede">Pick a drink, say how many glasses, and MocktailKit works out the exact batch — juice, syrup, lemons, soda bottles, ice and cost. No guessing, no flat fizz, no alcohol needed for a proper toast.</p>
+      <div class="hero-cta">
+        <a class="btn btn-amber" href="#counter">Start mixing</a>
+        <a class="btn btn-ghost" href="#syrup">Make syrup first</a>
+      </div>
+      <div class="hero-stats" aria-label="Current batch at a glance">
+        <div class="hstat"><b id="statTotal">2.88 L</b><span>total batch</span></div>
+        <div class="hstat"><b id="statPerGlass">240 ml</b><span>in each glass</span></div>
+        <div class="hstat"><b id="statCost">₹660</b><span>whole batch cost</span></div>
+        <div class="hstat"><b id="statVerdict">Balanced</b><span>sweet–tart balance</span></div>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <img src="mocktailkit-hero.webp" alt="Ruby and amber zero-proof drinks with citrus and pomegranate on a warm wooden bar counter" onerror="this.style.display='none'">
+      <figcaption>Ruby, amber and gold — nobody misses the alcohol</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="recipes" aria-labelledby="recipesH">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Step 1 · Choose</p>
+      <h2 id="recipesH">Eight drinks, one counter</h2>
+      <p>Swipe or scroll the rail and tap a card. Every recipe is built the same way — juice, a little syrup, fresh citrus, soda on top — so the batch maths below always makes sense.</p>
+    </div>
+    <div class="rail" id="recipeRail" role="listbox" aria-label="Mocktail recipes"></div>
+    <p class="eyebrow" style="margin-top:10px">Or start from a party preset</p>
+    <div class="presets" id="presetChips">
+      <button class="chip" data-preset="nye">New Year&rsquo;s Eve<small>Pomegranate Spritz · 12 glasses</small></button>
+      <button class="chip" data-preset="family">Family Lunch<small>Mint Lemonade · 6 glasses · gentler</small></button>
+      <button class="chip" data-preset="kids">Kids&rsquo; Party<small>Watermelon Cooler · 10 glasses · sweeter</small></button>
+      <button class="chip" data-preset="sunset">Sunset Terrace<small>Citrus Sunset · 8 glasses · brighter</small></button>
+    </div>
+    <p class="helper"><b>What this means:</b> a preset just sets the recipe, glass count and sweetness for you — you can still change everything after.</p>
+  </section>
+
+  <section id="counter" aria-labelledby="counterH">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Step 2 · Batch it</p>
+      <h2 id="counterH">The bar counter</h2>
+      <p>Controls on the left, your glass in the middle, the shopping ledger on the right. Move anything and all three update together.</p>
+    </div>
+
+    <div class="counter">
+      
+      <div class="panel" aria-label="Batch controls">
+        <h3>Your batch</h3>
+        <p class="helper">Now mixing: <b id="rRecipeName">Pomegranate Spritz</b></p>
+
+        <div class="ctrl">
+          <label for="inServings">Glasses to pour <output id="servingsOut">12</output></label>
+          <input type="range" id="inServings" min="1" max="50" step="1" value="12" aria-label="Servings slider">
+          <div class="num-row">
+            <input type="number" id="inServingsNum" min="1" max="50" step="1" value="12" aria-label="Servings number">
+            <span class="helper">glasses, 1 to 50</span>
+          </div>
+          <p class="helper"><b>What this means:</b> every amount in the ledger is the per-glass recipe multiplied by this number.</p>
+        </div>
+
+        <div class="ctrl">
+          <label for="inSweet">Sweetness <output id="sweetOut">100%</output></label>
+          <input type="range" id="inSweet" min="50" max="150" step="5" value="100" aria-label="Sweetness percentage">
+          <p class="helper"><b>What this means:</b> 100% is the recipe as written. Slide down for a brighter, tarter drink; up for a softer, sweeter one. Only the syrup changes — juice, citrus and soda stay put.</p>
+        </div>
+
+        <div class="ctrl">
+          <label for="inIce">Ice style</label>
+          <select id="inIce" aria-label="Ice style">
+            <option value="cubes" selected>Cubes — the everyday choice</option>
+            <option value="crushed">Crushed — frosty, melts fast</option>
+            <option value="block">Big block — slow and classy</option>
+          </select>
+          <p class="helper"><b>What this means:</b> crushed ice fills more of the glass (150 g each), a big block the least (90 g). Cubes sit in between at 120 g.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-dark" id="copyBtn">Copy shopping list</button>
+          <button class="btn btn-soft" id="saveBtn">Save this batch</button>
+        </div>
+        <p id="copyMsg" role="status" aria-live="polite"></p>
+        <p class="helper"><b>What this means:</b> the shopping list is plain text — paste it into any notes or chat app before you head to the store.</p>
+      </div>
+
+      
+      <div class="glass-zone" aria-label="Your glass, layer by layer">
+        <p class="eyebrow">In the glass</p>
+        <h3 id="glassName">Pomegranate Spritz</h3>
+        <svg id="glassSvg" width="220" height="300" viewBox="0 0 220 300" role="img" aria-label="Layered glass showing juice, syrup with citrus, and soda">
+          <defs><clipPath id="glassClip"><path d="M45 30h130l-12 238a10 10 0 0 1-10 9H67a10 10 0 0 1-10-9z"/></clipPath></defs>
+          <g clip-path="url(#glassClip)">
+            <rect id="layerSoda" x="40" y="60" width="140" height="60" fill="#f7ecd2" opacity="0.9"/>
+            <rect id="layerMid" x="40" y="120" width="140" height="40" fill="#e5a0ae"/>
+            <rect id="layerJuice" x="40" y="160" width="140" height="120" fill="#9e1b32"/>
+            <circle class="bubble-c glass-bubble" cx="82" cy="250" r="4"/>
+            <circle class="bubble-c glass-bubble" cx="108" cy="258" r="3" style="animation-delay:.7s"/>
+            <circle class="bubble-c glass-bubble" cx="132" cy="248" r="4.6" style="animation-delay:1.3s"/>
+            <circle class="bubble-c glass-bubble" cx="96" cy="262" r="2.4" style="animation-delay:1.9s"/>
+            <circle class="bubble-c glass-bubble" cx="146" cy="256" r="2.8" style="animation-delay:2.5s"/>
+          </g>
+          <path d="M45 30h130l-12 238a10 10 0 0 1-10 9H67a10 10 0 0 1-10-9z" fill="none" stroke="#2b1a12" stroke-width="3.5"/>
+          <path d="M140 8l-16 66" stroke="#c0532f" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="52" cy="34" r="15" fill="#f2c14e" stroke="#a06a2c" stroke-width="3"/>
+          <circle cx="52" cy="34" r="9" fill="#fbe3a1"/>
+        </svg>
+        <p id="capGlass">240 ml a glass — juice at the bottom, syrup and citrus in the middle, soda fizzing on top.</p>
+        <p class="helper">Garnish: <b id="garnishLabel">pomegranate seeds and a mint sprig</b></p>
+        <div style="margin-top:18px;text-align:left">
+          <p class="helper" style="margin:0">Sweet–tart balance · syrup to citrus = <b id="rRatio">1.00</b></p>
+          <p class="verdict" id="rVerdict">Balanced</p>
+          <div class="meter" aria-hidden="true"><i id="ratioFill" style="left:50%"></i></div>
+          <div class="meter-labels"><span>Bright &amp; tart</span><span>Balanced</span><span>Sweet &amp; soft</span></div>
+          <p class="helper"><b>What this means:</b> when syrup and citrus are roughly equal, most people taste neither one first. That is the sweet spot this meter watches.</p>
+        </div>
+      </div>
+
+      
+      <div class="panel" aria-label="Batch ledger">
+        <h3>Batch ledger</h3>
+        <p class="helper">Everything to buy and pour for this batch, updated live.</p>
+        <div class="ledger">
+          <div class="lcard"><span>Per glass</span><b id="rPerGlass">240 ml</b><small id="rMelt">after ice melt ≈ 276 ml</small></div>
+          <div class="lcard"><span>Whole batch</span><b id="rTotalVol">2.88 L</b><small>before ice goes in</small></div>
+          <div class="lcard"><span id="rJuiceLabel">Juice</span><b id="rJuiceTotal">1.44 L</b><small>chilled, if you can</small></div>
+          <div class="lcard"><span>Syrup</span><b id="rSyrupTotal">180 ml</b><small>make it below</small></div>
+          <div class="lcard"><span>Fresh citrus</span><b id="rCitrusTotal">180 ml</b><small id="rLemonsWrap">about <b id="rLemons" style="font-size:1rem">6</b> lemons</small></div>
+          <div class="lcard"><span>Soda</span><b id="rSodaTotal">1.08 L</b><small><b id="rSodaBottles" style="font-size:1rem">2</b> × 750 ml bottles</small></div>
+          <div class="lcard"><span>Ice</span><b id="rIce">1.4 kg</b><small id="rIceNote">cubes, 120 g a glass</small></div>
+          <div class="lcard"><span>Sugar in batch</span><b id="rSugar">216 g</b><small>from juice and syrup</small></div>
+          <div class="lcard wide"><span>Estimated cost</span><b id="rCostTotal">₹660</b><small><b id="rCostPer" style="font-size:1rem">₹55</b> a glass — a home-party estimate, not a cafe price</small></div>
+        </div>
+        <p class="helper" style="margin-top:14px"><b>What this means:</b> soda is rounded up to whole 750 ml bottles and citrus to whole lemons (one lemon gives about 30 ml), so you never run short mid-party.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="syrup" aria-labelledby="syrupH">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Step 3 · Sweeten</p>
+      <h2 id="syrupH">Syrup maker</h2>
+      <p>Simple syrup is just sugar dissolved in hot water. It mixes into cold drinks instantly, where dry sugar would sit at the bottom sulking.</p>
+    </div>
+    <div class="split">
+      <figure class="split-photo">
+        <img src="mocktailkit-flatlay.webp" alt="Flat lay of citrus, mint, berries and syrup bottles on warm linen" onerror="this.style.display='none'">
+        <figcaption>Citrus, herbs and one good syrup do most of the work</figcaption>
+      </figure>
+      <div class="panel">
+        <h3>How much syrup?</h3>
+        <div class="ctrl">
+          <label for="inSugar">Sugar you have <output id="sugarOut">200 g</output></label>
+          <div class="num-row" style="margin-top:8px">
+            <input type="number" id="inSugar" min="10" max="2000" step="10" value="200" aria-label="Sugar in grams">
+            <span class="helper">grams of sugar</span>
+          </div>
+          <p class="helper"><b>What this means:</b> type the sugar you are starting with; we tell you the water and the finished syrup.</p>
+        </div>
+        <div class="ctrl">
+          <label for="inSyrupStyle">Syrup style</label>
+          <select id="inSyrupStyle" aria-label="Syrup style">
+            <option value="classic" selected>1:1 Classic — equal sugar and water</option>
+            <option value="rich">2:1 Rich — twice the sugar, silkier</option>
+          </select>
+          <p class="helper"><b>What this means:</b> rich syrup is sweeter per spoon and keeps longer, so use a little less of it in the glass.</p>
+        </div>
+        <div class="ledger">
+          <div class="lcard"><span>Hot water</span><b id="rSyrupWater">200 ml</b><small>just off the boil</small></div>
+          <div class="lcard"><span>You will get</span><b id="rSyrupYield">≈ 300 ml</b><small>of finished syrup</small></div>
+          <div class="lcard wide"><span>Keeps in the fridge</span><b id="rSyrupKeeps">2 weeks</b><small id="rSyrupKeepsNote">classic syrup, sealed and chilled</small></div>
+        </div>
+        <p class="helper" style="margin-top:14px">Steep one of these in the hot syrup for ten minutes, then strain:</p>
+        <ul class="flavours">
+          <li>Mint leaves</li><li>Ginger slices</li><li>Orange peel</li><li>Rosemary</li>
+          <li>Cardamom pods</li><li>Basil</li><li>Lemongrass</li><li>Cinnamon stick</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="prepH">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Step 4 · Get ready</p>
+      <h2 id="prepH">Party prep and a quick quiz</h2>
+      <p>Tick the prep list as you go — it remembers itself. Then test your balance instincts.</p>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="ring-row">
+          <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#f3e7d3" stroke-width="9"/>
+            <circle id="checkRing" cx="36" cy="36" r="30" fill="none" stroke="#c0532f" stroke-width="9" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 36 36)"/>
+          </svg>
+          <div>
+            <h3>Party prep checklist</h3>
+            <p class="helper" id="checkCount">0 of 8 done</p>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><i id="checkFill"></i></div>
+        <div id="checkList"></div>
+      </div>
+
+      <div class="panel" id="quizPanel">
+        <h3>Balance quiz</h3>
+        <p class="helper"><span id="quizScore">Score 0</span> · <span id="quizBest">Best score yet: none</span></p>
+        <p class="eyebrow" id="quizStep" style="margin-top:14px">Question 1 of 6</p>
+        <p class="serif" id="quizQ" style="font-size:1.3rem;font-weight:700;margin-top:6px"></p>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div id="quizWhy" role="status" aria-live="polite"></div>
+        <div class="actions">
+          <button class="btn btn-dark" id="quizNext" style="display:none">Next question</button>
+          <button class="btn btn-soft" id="quizRestart" style="display:none">Play again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="shelfH">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Your shelf</p>
+      <h2 id="shelfH">Saved batches</h2>
+      <p>Batches you save live here, on this device only. Two samples are waiting so you can see how it works — remove them any time.</p>
+    </div>
+    <div class="shelf" id="savedList"></div>
+    <div class="actions">
+      <button class="btn btn-soft" id="removeSamples">Remove the two samples</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="guidesH">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Plain-language guides</p>
+      <h2 id="guidesH">Six things worth knowing</h2>
+      <p>Short, honest, no bartender jargon. Each one earns its place at a real party.</p>
+    </div>
+    <div class="guides" id="guideGrid"></div>
+  </section>
+</main>
+
+<div id="coach" role="dialog" aria-label="Getting started tips" style="display:none">
+  <h3 id="coachTitle">Welcome to the counter</h3>
+  <p id="coachText"></p>
+  <div class="row">
+    <span id="coachStep">Tip 1 of 3</span>
+    <button class="btn btn-ghost" id="coachDismiss" style="padding:9px 16px">Skip tips</button>
+    <button class="btn btn-amber" id="coachNext" style="padding:9px 18px">Next</button>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <h2>MocktailKit</h2>
+    <p>Costs and sugar figures are friendly home-party estimates, not lab measurements — juice brands and fruit ripeness move the real numbers. Everything you save stays in this browser; nothing is uploaded, and there is no account to make.</p>
+    <div class="danger-zone">
+      <p style="flex:1;min-width:220px">Start completely fresh? This clears saved batches, the checklist, quiz best score and tips on this device.</p>
+      <button id="eraseBtn">Erase everything</button>
+    </div>
+    <p style="font-size:.85rem">Zero-proof, full celebration — pour generously, garnish like you mean it.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* ---------- Data ---------- */
+var RECIPES=[
+{name:"Pomegranate Spritz",juice:120,syrup:15,citrus:15,soda:90,sugar:18,cost:55,colour:"#9e1b32",mid:"#e5a0ae",base:"Pomegranate juice",garnish:"pomegranate seeds and a mint sprig",note:"Ruby-red and jewel-bright. The toast-worthy one."},
+{name:"Citrus Sunset",juice:150,syrup:10,citrus:15,soda:60,sugar:16,cost:45,colour:"#e08a1e",mid:"#f2c98a",base:"Orange juice",garnish:"an orange wheel and a cherry",note:"Orange juice with a sunset glow and a gentle fizz."},
+{name:"Mint Lemonade",juice:150,syrup:15,citrus:15,soda:60,sugar:14,cost:35,colour:"#e8c85a",mid:"#f4e2a4",base:"Lemonade base",garnish:"a mint bouquet and a lemon slice",note:"The family-lunch classic. Cool, clean, endlessly refillable."},
+{name:"Ginger Sparkler",juice:90,syrup:20,citrus:15,soda:105,sugar:15,cost:40,colour:"#d9a521",mid:"#efcf8a",base:"Ginger brew base",garnish:"candied ginger on a pick",note:"Warm ginger heat with the liveliest bubbles of the eight."},
+{name:"Watermelon Cooler",juice:160,syrup:10,citrus:10,soda:50,sugar:13,cost:38,colour:"#e56b7a",mid:"#f5b3ba",base:"Watermelon juice",garnish:"a small watermelon wedge",note:"Summer in a glass. Kids and grandparents both approve."},
+{name:"Pineapple Basil Fizz",juice:140,syrup:10,citrus:15,soda:75,sugar:17,cost:48,colour:"#e0a83c",mid:"#f2d492",base:"Pineapple juice",garnish:"a basil leaf, gently slapped awake",note:"Tropical sweetness with a green, herby twist."},
+{name:"Kokum Sharbat Cooler",juice:150,syrup:15,citrus:5,soda:70,sugar:12,cost:30,colour:"#7a1026",mid:"#c97b8c",base:"Kokum sharbat",garnish:"a kokum petal and mint",note:"Deep ruby, tangy and cooling — a coastal favourite."},
+{name:"Cucumber Garden Cooler",juice:120,syrup:15,citrus:15,soda:90,sugar:11,cost:42,colour:"#e6d69a",mid:"#f1e7c2",base:"Cucumber cooler base",garnish:"a cucumber ribbon down the glass",note:"Pale straw, spa-calm, elderflower-style without the fuss."}
+];
+var ICE={cubes:{g:120,label:"cubes, 120 g a glass"},crushed:{g:150,label:"crushed, 150 g a glass"},block:{g:90,label:"big block, 90 g a glass"}};
+var PRESETS={nye:{r:0,s:12,w:100},family:{r:2,s:6,w:90},kids:{r:4,s:10,w:120},sunset:{r:1,s:8,w:85}};
+var CHECKS=[
+["Chill the soda","Cold soda keeps its fizz far longer than room-temperature soda."],
+["Make the syrup","It needs ten minutes to cool; warm syrup melts ice on contact."],
+["Juice the lemons","Fresh citrus is the whole point. Bottled juice tastes flat beside it."],
+["Wash the garnish","Mint, basil and fruit get a rinse and a gentle pat dry."],
+["Freeze extra ice","Buy or freeze about a third more than the ledger says. Ice always runs out first."],
+["Count the glasses","One per guest, plus two spares for the inevitable dropped one."],
+["Straws and coasters","Small things that save tables and shirts."],
+["Taste one test glass","Make a single glass first, adjust sweetness, then batch the rest."]
+];
+var QUIZ=[
+{q:"A drink tastes sharp and thin. The syrup-to-citrus ratio is 0.5. What is happening?",
+opts:["Too much syrup for the citrus","Too little syrup — it is bright and tart","The soda has gone flat"],a:1,
+why:"Correct territory: below 0.7 the meter reads Bright & tart. A little more syrup (or a higher sweetness setting) rounds it out."},
+{q:"When should soda go into a big batch?",
+opts:["First, so it mixes well","Last, gently, just before serving","It does not matter"],a:1,
+why:"Soda goes in last and is stirred once, gently. Added early or stirred hard, the fizz escapes and the whole batch tastes tired."},
+{q:"Your 240 ml glass sits over ice for a while. Roughly how much melt water joins it?",
+opts:["About 15% — near 276 ml total","About half — near 360 ml","None, ice does not melt into drinks"],a:0,
+why:"Ice melt adds roughly 15% extra water, which is why MocktailKit shows an after-melt size. It is also why drinks are built a touch strong."},
+{q:"Rich 2:1 syrup compared with classic 1:1 syrup…",
+opts:["Is weaker and spoils faster","Is sweeter per spoon and keeps about 4 weeks","Needs no water at all"],a:1,
+why:"Rich syrup uses half the water, so each spoon sweetens more and the fridge life stretches from about 2 weeks to about 4."},
+{q:"A batch needs 180 ml of fresh lemon juice. About how many lemons is that?",
+opts:["2 lemons","6 lemons","12 lemons"],a:1,
+why:"One lemon gives roughly 30 ml of juice, and 180 divided by 30 is 6. That is the rule behind the ledger."},
+{q:"For kids and elders watching sugar, the kindest first move is…",
+opts:["Remove the citrus","Drop sweetness toward 70–85% and add extra soda","Serve it warm"],a:1,
+why:"Lowering the sweetness slider cuts syrup while extra soda keeps the glass full and lively. The drink stays a treat, just a gentler one."}
+];
+var GUIDES=[
+["Balance: sweet meets tart","Great zero-proof drinks lean on the tug-of-war between syrup and citrus. Roughly equal amounts taste balanced; more citrus reads bright, more syrup reads soft. Taste one glass before batching."],
+["Ice and dilution","Ice is an ingredient, not a decoration. It chills, and as it melts it adds about 15% water — build drinks slightly strong so the last sip still sings. Crushed ice melts fastest; a big block slowest."],
+["Syrups do the heavy lifting","Dry sugar will not dissolve in a cold drink, but syrup vanishes into it. Classic 1:1 keeps about 2 weeks in the fridge, rich 2:1 about 4. Steep mint, ginger or peel for instant flavour."],
+["Batching without flat fizz","Mix juice, syrup and citrus ahead and chill the base. Add soda last, pour it down the side, stir once. Keep a spare unopened bottle for topping up glasses as the evening goes."],
+["Garnish like you mean it","A mint sprig, citrus wheel or cucumber ribbon tells guests this drink was made with care — it is the whole zero-proof promise in one gesture. Slap mint gently to wake up its scent."],
+["Kids, elders and sugar","Slide sweetness down to 70–85% and lean on soda and garnish for excitement. Smaller glasses help too. Nobody feels singled out when every glass at the table looks equally festive."]
+];
+/* ---------- State ---------- */
+var KEY="mocktailkit_v1";
+var state={seenIntro:false,coachDone:false,checklist:{},quizBest:null,saved:null};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);for(var k in p)state[k]=p[k];}}catch(e){}
+if(!Array.isArray(state.saved)){
+state.saved=[
+{name:"Sample: New Year Pomegranate",r:0,s:12,w:100,cost:660,sample:true},
+{name:"Sample: Sunday Mint Lemonade",r:2,s:6,w:90,cost:210,sample:true}
+];
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+/* ---------- Current selection ---------- */
+var cur={r:0,s:12,w:100,ice:"cubes"};
+function trimNum(x){var r=Math.round(x*10)/10;return (r%1===0)?String(Math.round(r)):String(r);}
+function fmtMl(ml){if(ml>=1000)return (ml/1000).toFixed(2)+" L";return trimNum(ml)+" ml";}
+function compute(){
+var rec=RECIPES[cur.r];
+var syrupPer=rec.syrup*cur.w/100;
+var perGlass=rec.juice+syrupPer+rec.citrus+rec.soda;
+var juiceT=rec.juice*cur.s, syrupT=syrupPer*cur.s, citrusT=rec.citrus*cur.s, sodaT=rec.soda*cur.s;
+var ratio=syrupPer/rec.citrus;
+var verdict=ratio<0.7?"Bright & tart":(ratio<=1.4?"Balanced":"Sweet & soft");
+return {rec:rec,syrupPer:syrupPer,perGlass:perGlass,juiceT:juiceT,syrupT:syrupT,citrusT:citrusT,sodaT:sodaT,
+totalL:perGlass*cur.s/1000,bottles:Math.ceil(sodaT/750),lemons:Math.ceil(citrusT/30),
+iceKg:cur.s*ICE[cur.ice].g/1000,sugar:Math.round(rec.sugar*cur.s*cur.w/100),
+costTotal:rec.cost*cur.s,ratio:ratio,verdict:verdict,melt:Math.round(perGlass*1.15)};
+}
+function render(){
+var c=compute(),rec=c.rec;
+$("rRecipeName").textContent=rec.name;
+$("glassName").textContent=rec.name;
+$("servingsOut").textContent=cur.s;
+$("sweetOut").textContent=cur.w+"%";
+$("rPerGlass").textContent=trimNum(c.perGlass)+" ml";
+$("rMelt").textContent="after ice melt ≈ "+c.melt+" ml";
+$("rTotalVol").textContent=c.totalL.toFixed(2)+" L";
+$("rJuiceLabel").textContent=rec.base;
+$("rJuiceTotal").textContent=fmtMl(c.juiceT);
+$("rSyrupTotal").textContent=fmtMl(c.syrupT);
+$("rCitrusTotal").textContent=fmtMl(c.citrusT);
+$("rLemons").textContent=c.lemons;
+$("rSodaTotal").textContent=fmtMl(c.sodaT);
+$("rSodaBottles").textContent=c.bottles;
+$("rIce").textContent=c.iceKg.toFixed(1)+" kg";
+$("rIceNote").textContent=ICE[cur.ice].label;
+$("rSugar").textContent=c.sugar+" g";
+$("rCostTotal").textContent="₹"+c.costTotal;
+$("rCostPer").textContent="₹"+rec.cost;
+$("rRatio").textContent=c.ratio.toFixed(2);
+$("rVerdict").textContent=c.verdict;
+$("garnishLabel").textContent=rec.garnish;
+$("capGlass").textContent=trimNum(c.perGlass)+" ml a glass — "+rec.base.toLowerCase()+" at the bottom, syrup and citrus in the middle, soda fizzing on top.";
+$("statTotal").textContent=c.totalL.toFixed(2)+" L";
+$("statPerGlass").textContent=trimNum(c.perGlass)+" ml";
+$("statCost").textContent="₹"+c.costTotal;
+$("statVerdict").textContent=c.verdict;
+/* meter: ratio 0.3..1.8 mapped to 4..96% */
+var pct=Math.max(4,Math.min(96,(c.ratio-0.3)/1.5*100));
+$("ratioFill").style.left=pct+"%";
+/* glass layers: liquid spans y=52..276 (224 units) */
+var top=52,H=224;
+var sodaH=H*rec.soda/c.perGlass, midH=H*(c.syrupPer+rec.citrus)/c.perGlass, juiceH=H*rec.juice/c.perGlass;
+var soda=$("layerSoda"),mid=$("layerMid"),juice=$("layerJuice");
+soda.setAttribute("y",top);soda.setAttribute("height",sodaH);
+mid.setAttribute("y",top+sodaH);mid.setAttribute("height",midH);mid.setAttribute("fill",rec.mid);
+juice.setAttribute("y",top+sodaH+midH);juice.setAttribute("height",juiceH);juice.setAttribute("fill",rec.colour);
+/* recipe cards selected state */
+var cards=document.querySelectorAll(".recipe-card");
+for(var i=0;i<cards.length;i++){cards[i].classList.toggle("sel",i===cur.r);cards[i].setAttribute("aria-selected",i===cur.r?"true":"false");}
+}
+function syncControls(){
+$("inServings").value=cur.s;$("inServingsNum").value=cur.s;
+$("inSweet").value=cur.w;$("inIce").value=cur.ice;
+}
+/* ---------- Build recipe rail ---------- */
+(function(){
+var rail=$("recipeRail");
+RECIPES.forEach(function(rec,i){
+var b=document.createElement("button");
+b.className="recipe-card";b.setAttribute("role","option");b.setAttribute("data-recipe",i);
+b.setAttribute("aria-label","Choose "+rec.name);
+var per=rec.juice+rec.syrup+rec.citrus+rec.soda;
+b.innerHTML='<div class="swirl" style="background:linear-gradient(160deg,'+rec.mid+' 0%,'+rec.colour+' 78%)"></div>'+
+"<h3>"+rec.name+"</h3><p class='note'>"+rec.note+"</p>"+
+'<div class="meta"><span>'+per+' ml a glass</span><span>₹'+rec.cost+" a glass</span></div>"+
+'<p class="garnish">Garnish: '+rec.garnish+"</p>";
+b.addEventListener("click",function(){cur.r=i;render();});
+rail.appendChild(b);
+});
+})();
+/* ---------- Controls wiring ---------- */
+$("inServings").addEventListener("input",function(){cur.s=parseInt(this.value,10)||1;$("inServingsNum").value=cur.s;render();});
+$("inServingsNum").addEventListener("input",function(){
+var v=parseInt(this.value,10);if(isNaN(v))return;
+cur.s=Math.max(1,Math.min(50,v));$("inServings").value=cur.s;render();
+});
+$("inSweet").addEventListener("input",function(){cur.w=parseInt(this.value,10)||100;render();});
+$("inIce").addEventListener("input",function(){cur.ice=this.value;render();});
+$("inIce").addEventListener("change",function(){cur.ice=this.value;render();});
+document.querySelectorAll("[data-preset]").forEach(function(btn){
+btn.addEventListener("click",function(){
+var p=PRESETS[btn.getAttribute("data-preset")];
+cur.r=p.r;cur.s=p.s;cur.w=p.w;syncControls();render();
+$("counter").scrollIntoView({behavior:"smooth"});
+});
+});
+/* ---------- Copy shopping list ---------- */
+$("copyBtn").addEventListener("click",function(){
+var c=compute(),rec=c.rec;
+var lines=[
+"MocktailKit shopping list — "+rec.name,
+cur.s+" glasses at "+cur.w+"% sweetness, "+cur.ice+" ice",
+rec.base+": "+fmtMl(c.juiceT),
+"Syrup: "+fmtMl(c.syrupT),
+"Fresh citrus: "+fmtMl(c.citrusT)+" (about "+c.lemons+" lemons)",
+"Soda: "+fmtMl(c.sodaT)+" ("+c.bottles+" x 750 ml bottles)",
+"Ice: "+c.iceKg.toFixed(1)+" kg",
+"Garnish: "+rec.garnish,
+"Estimated cost: ₹"+c.costTotal+" (₹"+rec.cost+" a glass)"
+];
+var text=lines.join("\n");
+function done(){$("copyMsg").textContent="Shopping list copied — paste it anywhere.";}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,function(){fallback();});
+}else{fallback();}
+function fallback(){
+var ta=document.createElement("textarea");
+ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);done();
+}
+});
+/* ---------- Saved batches ---------- */
+function renderShelf(){
+var list=$("savedList");list.innerHTML="";
+if(!state.saved.length){
+var empty=document.createElement("div");empty.className="proj";
+empty.innerHTML="<h4>Your shelf is empty</h4><p>Mix a batch above and tap Save this batch — it will wait for you here.</p>";
+list.appendChild(empty);return;
+}
+state.saved.forEach(function(item,i){
+var rec=RECIPES[item.r];
+var card=document.createElement("div");card.className="proj";
+card.innerHTML="<h4>"+item.name+"</h4><p>"+rec.name+" · "+item.s+" glasses · "+item.w+"% sweetness · ₹"+item.cost+" total</p>"+
+'<div class="row"><button class="mini" data-load="'+i+'">Load batch</button>'+
+'<button class="mini danger" data-del="'+i+'">Delete</button></div>';
+list.appendChild(card);
+});
+list.querySelectorAll("[data-load]").forEach(function(btn){
+btn.addEventListener("click",function(){
+var item=state.saved[parseInt(btn.getAttribute("data-load"),10)];
+cur.r=item.r;cur.s=item.s;cur.w=item.w;syncControls();render();
+$("counter").scrollIntoView({behavior:"smooth"});
+});
+});
+list.querySelectorAll("[data-del]").forEach(function(btn){
+btn.addEventListener("click",function(){
+state.saved.splice(parseInt(btn.getAttribute("data-del"),10),1);
+persist();renderShelf();
+});
+});
+}
+$("saveBtn").addEventListener("click",function(){
+var c=compute();
+state.saved.unshift({name:c.rec.name+" × "+cur.s,r:cur.r,s:cur.s,w:cur.w,cost:c.costTotal});
+persist();renderShelf();
+$("copyMsg").textContent="Batch saved to your shelf below.";
+});
+$("removeSamples").addEventListener("click",function(){
+state.saved=state.saved.filter(function(x){return !x.sample;});
+persist();renderShelf();
+});
+/* ---------- Syrup maker ---------- */
+function renderSyrup(){
+var sugar=parseInt($("inSugar").value,10);
+if(isNaN(sugar)||sugar<0)sugar=0;
+var style=$("inSyrupStyle").value;
+$("sugarOut").textContent=sugar+" g";
+if(style==="rich"){
+$("rSyrupWater").textContent=trimNum(sugar/2)+" ml";
+$("rSyrupYield").textContent="≈ "+Math.round(sugar*1.15)+" ml";
+$("rSyrupKeeps").textContent="4 weeks";
+$("rSyrupKeepsNote").textContent="rich syrup, sealed and chilled";
+}else{
+$("rSyrupWater").textContent=sugar+" ml";
+$("rSyrupYield").textContent="≈ "+Math.round(sugar*1.5)+" ml";
+$("rSyrupKeeps").textContent="2 weeks";
+$("rSyrupKeepsNote").textContent="classic syrup, sealed and chilled";
+}
+}
+$("inSugar").addEventListener("input",renderSyrup);
+$("inSyrupStyle").addEventListener("input",renderSyrup);
+$("inSyrupStyle").addEventListener("change",renderSyrup);
+/* ---------- Checklist ---------- */
+function renderChecklist(){
+var list=$("checkList");list.innerHTML="";
+var done=0;
+CHECKS.forEach(function(item,i){
+var checked=!!state.checklist[i];if(checked)done++;
+var label=document.createElement("label");
+label.className="check"+(checked?" done":"");
+label.innerHTML='<input type="checkbox" data-check="'+i+'" '+(checked?"checked":"")+' aria-label="'+item[0]+'">'+
+"<span><b>"+item[0]+"</b><small>"+item[1]+"</small></span>";
+list.appendChild(label);
+});
+list.querySelectorAll("[data-check]").forEach(function(box){
+box.addEventListener("change",function(){
+state.checklist[box.getAttribute("data-check")]=box.checked;
+persist();renderChecklist();
+});
+});
+$("checkCount").textContent=done+" of 8 done";
+$("checkFill").style.width=(done/8*100)+"%";
+$("checkRing").style.strokeDashoffset=(188.5*(1-done/8)).toFixed(1);
+}
+/* ---------- Quiz ---------- */
+var quiz={i:0,score:0,answered:false};
+function renderQuizBest(){
+$("quizBest").textContent=(state.quizBest===null||state.quizBest===undefined)
+?"Best score yet: none":"Best score yet: "+state.quizBest+" of 6";
+}
+function renderQuiz(){
+var q=QUIZ[quiz.i];quiz.answered=false;
+$("quizStep").textContent="Question "+(quiz.i+1)+" of 6";
+$("quizQ").textContent=q.q;
+$("quizScore").textContent="Score "+quiz.score;
+renderQuizBest();
+var opts=$("quizOpts");opts.innerHTML="";
+q.opts.forEach(function(text,i){
+var b=document.createElement("button");
+b.className="quiz-opt";b.setAttribute("data-opt",i);b.textContent=text;
+b.addEventListener("click",function(){
+if(quiz.answered)return;quiz.answered=true;
+var right=i===q.a;
+if(right)quiz.score++;
+b.classList.add(right?"right":"wrong");
+if(!right)opts.children[q.a].classList.add("right");
+var why=$("quizWhy");
+why.style.display="block";
+why.textContent=(right?"Correct. ":"Not quite. ")+q.why;
+$("quizScore").textContent="Score "+quiz.score;
+if(quiz.i===QUIZ.length-1){
+if(state.quizBest===null||state.quizBest===undefined||quiz.score>state.quizBest){
+state.quizBest=quiz.score;persist();
+}
+renderQuizBest();
+$("quizNext").style.display="none";
+$("quizRestart").style.display="inline-flex";
+}else{
+$("quizNext").style.display="inline-flex";
+}
+});
+opts.appendChild(b);
+});
+$("quizWhy").style.display="none";$("quizWhy").textContent="";
+$("quizNext").style.display="none";$("quizRestart").style.display="none";
+}
+$("quizNext").addEventListener("click",function(){
+if(quiz.i<QUIZ.length-1){quiz.i++;renderQuiz();}
+});
+$("quizRestart").addEventListener("click",function(){
+quiz.i=0;quiz.score=0;renderQuiz();
+});
+/* ---------- Guides ---------- */
+(function(){
+var icons=[
+'<path d="M12 3v18M5 8l7-5 7 5M3 13l2-5 2 5a3.5 3.5 0 0 1-4 0zM17 13l2-5 2 5a3.5 3.5 0 0 1-4 0z" fill="none" stroke="#fff8ec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+'<path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2.5 3M12 2l2.5 3M12 22l-2.5-3M12 22l2.5-3" fill="none" stroke="#fff8ec" stroke-width="1.8" stroke-linecap="round"/>',
+'<path d="M9 3h6M10 3v5l-3.5 6A5 5 0 0 0 11 21h2a5 5 0 0 0 4.5-7L14 8V3" fill="none" stroke="#fff8ec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+'<circle cx="8" cy="16" r="3.2" fill="none" stroke="#fff8ec" stroke-width="1.8"/><circle cx="15" cy="10" r="2.4" fill="none" stroke="#fff8ec" stroke-width="1.8"/><circle cx="18" cy="17" r="1.8" fill="none" stroke="#fff8ec" stroke-width="1.8"/><circle cx="11" cy="5" r="1.5" fill="none" stroke="#fff8ec" stroke-width="1.8"/>',
+'<path d="M12 21c0-6 1-10 6-15-1 7-2 12-6 15zM12 21c0-6-1-10-6-15 1 7 2 12 6 15z" fill="none" stroke="#fff8ec" stroke-width="1.8" stroke-linejoin="round"/>',
+'<path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z" fill="none" stroke="#fff8ec" stroke-width="1.8" stroke-linejoin="round"/>'
+];
+var grid=$("guideGrid");
+GUIDES.forEach(function(g,i){
+var card=document.createElement("article");card.className="guide";
+card.innerHTML='<div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">'+icons[i]+"</svg></div>"+
+"<h3>"+g[0]+"</h3><p>"+g[1]+"</p>";
+grid.appendChild(card);
+});
+})();
+/* ---------- Coach ---------- */
+var COACH=[
+["Welcome to the counter","Pick a recipe card up top, then set how many glasses you are pouring. The ledger does the shopping maths for you."],
+["Taste is a slider","Sweetness only moves the syrup. Watch the balance meter: near the middle, nobody tastes sweet or sour first."],
+["Soda goes in last","Batch everything else ahead and chill it. Soda at the very end keeps the fizz — and the celebration — alive."]
+];
+var coachI=0;
+function showCoach(){
+if(state.coachDone){$("coach").style.display="none";return;}
+$("coach").style.display="block";
+$("coachTitle").textContent=COACH[coachI][0];
+$("coachText").textContent=COACH[coachI][1];
+$("coachStep").textContent="Tip "+(coachI+1)+" of 3";
+$("coachNext").textContent=coachI===2?"Got it":"Next";
+}
+$("coachNext").addEventListener("click",function(){
+if(coachI<2){coachI++;showCoach();}
+else{state.coachDone=true;persist();showCoach();}
+});
+$("coachDismiss").addEventListener("click",function(){
+state.coachDone=true;persist();showCoach();
+});
+/* ---------- Erase (two-tap) ---------- */
+var eraseArmed=false;
+$("eraseBtn").addEventListener("click",function(){
+if(!eraseArmed){
+eraseArmed=true;this.textContent="Tap again to erase everything";
+var btn=this;setTimeout(function(){eraseArmed=false;btn.textContent="Erase everything";},4000);
+return;
+}
+eraseArmed=false;this.textContent="Erase everything";
+state={seenIntro:true,coachDone:true,checklist:{},quizBest:null,saved:[]};
+persist();
+cur={r:0,s:12,w:100,ice:"cubes"};syncControls();render();
+renderChecklist();renderShelf();quiz.i=0;quiz.score=0;renderQuiz();showCoach();
+});
+/* ---------- Intro ---------- */
+(function(){
+var intro=$("intro");
+var quick=!!state.seenIntro;
+if(quick)intro.classList.add("quick");
+function hide(){
+if(intro.classList.contains("gone"))return;
+intro.classList.add("gone");
+state.seenIntro=true;persist();
+}
+intro.addEventListener("click",hide);
+intro.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "||e.key==="Escape")hide();});
+setTimeout(hide,quick?900:2600);
+})();
+/* ---------- Reveal on scroll ---------- */
+if("IntersectionObserver" in window){
+var io=new IntersectionObserver(function(entries){
+entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});
+},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+}else{
+document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+}
+/* ---------- First render ---------- */
+syncControls();render();renderSyrup();renderChecklist();renderShelf();renderQuiz();showCoach();
+})();
+</script>
+</body>
+</html>
